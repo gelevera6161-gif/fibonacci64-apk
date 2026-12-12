@@ -15,11 +15,8 @@ jobs:
       - name: Java 17 kur
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Android SDK kur
-        uses: android-actions/setup-android@v3
+          distribution: temurin
+          java-version: "17"
 
       - name: index.html yerlestir
         run: |
@@ -29,11 +26,14 @@ jobs:
           elif [ -f "assets/index.html" ]; then
             cp assets/index.html app/src/main/assets/index.html
           else
-            echo "index.html dosyasi depoda bulunamadi" && exit 1
+            echo "index.html dosyasi depoda bulunamadi"
+            exit 1
           fi
 
       - name: Projeyi olustur ve APK derle
         run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+
           cat << 'EOF' > settings.gradle
           rootProject.name = "Fibonacci64"
           include(":app")
@@ -74,11 +74,6 @@ jobs:
               targetSdk 34
               versionCode 1
               versionName "1.0"
-            }
-            buildTypes {
-              release {
-                minifyEnabled false
-              }
             }
           }
           dependencies {
