@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0B1020" />
+<title>FIBONACCI 64</title>
+<style>
+  :root {
+    --bg: #0B1020;
+    --panel: #131B2E;
+    --panel-2: #18243A;
+    --text: #EDF3FF;
+    --muted: #91A2BD;
+    --accent: #5DE0C1;
+    --accent-dark: #173F42;
+    --border: #263550;
+    --error: #FF8B8B;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 18px 16px 32px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.5px; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .badge {
+    background: var(--accent-dark); color: var(--accent);
+    font-size: 0.72rem; font-weight: 700; padding: 7px 10px;
+    border-radius: 8px; white-space: nowrap;
+  }
+  .info-bar {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; color: var(--accent);
+    font-size: 0.78rem; font-weight: 600; margin-bottom: 14px;
+    line-height: 1.45;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; margin-bottom: 14px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .card-title { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.4px; }
+  .card-hint { font-size: 0.75rem; color: var(--muted); }
+  textarea {
+    width: 100%; min-height: 120px; resize: vertical;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1rem; line-height: 1.45; outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  #outputBox { background: #0E1728; color: var(--accent); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 14px; }
+  button {
+    border: none; border-radius: 10px; padding: 13px 14px;
+    font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-encrypt { background: var(--accent); color: var(--bg); }
+  .btn-decrypt { background: #263A58; color: var(--text); }
+  .btn-clear { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
+  .mini-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn-mini {
+    background: var(--panel-2); color: var(--accent); border: 1px solid var(--border);
+    padding: 8px 12px; font-size: 0.78rem; border-radius: 8px;
+  }
+  .status { font-size: 0.82rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .status.error { color: var(--error); }
+  details.alphabet-box {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; margin-top: 6px;
+  }
+  details summary { cursor: pointer; font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+  .symbol-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .sym-btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 9px; font-size: 0.85rem;
+    font-family: ui-monospace, monospace;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>FIBONACCI 64</h1>
+      <div class="subtitle">64 karakterlik Fibonacci şifreleme ve çözme aracı</div>
+    </div>
+    <div class="badge">MOD 64 • Fₙ</div>
+  </header>
+
+  <div class="info-bar">
+    01 GERİYE (−) TEK KONUMLAR &nbsp;|&nbsp; 02 İLERİYE (+) ÇİFT KONUMLAR &nbsp;|&nbsp; F: 1, 1, 2, 3, 5, 8…
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">GİRDİ METNİ</span>
+      <span class="card-hint">TR harfler • rakamlar • semboller</span>
+    </div>
+    <textarea id="inputBox" placeholder="Metni buraya girin...">KOD_2026!</textarea>
+    <div class="mini-actions">
+      <button type="button" class="btn-mini" onclick="pasteInput()">YAPIŞTIR</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn-encrypt" onclick="handleEncrypt()">✦ ŞİFRELE</button>
+    <button type="button" class="btn-decrypt" onclick="handleDecrypt()">↶ ÇÖZ</button>
+    <button type="button" class="btn-clear" onclick="handleClear()">TEMİZLE</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">SONUÇ</span>
+      <span class="card-hint" id="charCount"></span>
+    </div>
+    <textarea id="outputBox" readonly placeholder="Sonuç burada görünür..."></textarea>
+    <div class="mini-actions">
+      <button type="button" class="btn-mini" onclick="copyResult()">KOPYALA</button>
+      <button type="button" class="btn-mini" onclick="moveOutputToInput()">GİRDİYE AKTAR</button>
+    </div>
+  </div>
+
+  <div id="status" class="status">Hazır.</div>
+
+  <details class="alphabet-box">
+    <summary>64 Karakterlik Dizin (Ek-1) — Dokunarak Ekle</summary>
+    <div id="symbolGrid" class="symbol-grid"></div>
+  </details>
+</div>
+
+<script>
+const ALPHABET = [
+  "A", "B", "C", "Ç", "D", "E", "F", "G",
+  "Ğ", "H", "I", "İ", "J", "K", "L", "M",
+  "N", "O", "Ö", "P", "Q", "R", "S", "Ş",
+  "T", "U", "Ü", "V", "W", "X", "Y", "Z",
+  "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+  ".", ",", ";", ":", "…", "?", "!", "-", "—", "/", "\\",
+  '""', "‘’", '"', "()", "[]", "'", "@", "#", "_", "~", "*"
+];
+const MOD = BigInt(ALPHABET.length);
+const INDEX = new Map(ALPHABET.map((t, i) => [t, i]));
+const DISPLAY_SEPARATOR = "·";
+const SYMBOLS_BY_LEN = [...ALPHABET].sort((a, b) => b.length - a.length);
+
+function fibonacciSteps(count) {
+  const vals = [];
+  let a = 1n, b = 1n;
+  for (let i = 0; i < count; i++) {
+    vals.push(a);
+    [a, b] = [b, a + b];
+  }
+  return vals;
+}
+
+function normalizeText(text) {
+  return text.toLocaleUpperCase("tr-TR");
+}
+
+function isWhitespaceChar(ch) {
+  return /\s/.test(ch);
+}
+
+function tokenizePlaintext(text) {
+  const norm = normalizeText(text);
+  const tokens = [];
+  let i = 0;
+  while (i < norm.length) {
+    if (isWhitespaceChar(norm[i])) {
+      tokens.push(norm[i]);
+      i += 1;
+      continue;
+    }
+    const match = SYMBOLS_BY_LEN.find((s) => norm.startsWith(s, i));
+    if (!match) {
+      throw new Error(`Desteklenmeyen karakter: "${norm[i]}"`);
+    }
+    tokens.push(match);
+    i += match.length;
+  }
+  return tokens;
+}
+
+function modBig(n, m) {
+  const r = n % m;
+  return r >= 0n ? r : r + m;
+}
+
+function encryptText(plainText) {
+  const tokens = tokenizePlaintext(plainText);
+  const nonSpaceCount = tokens.filter((t) => !isWhitespaceChar(t)).length;
+  const fib = fibonacciSteps(nonSpaceCount);
+  const raw = [];
+  let pos = 0;
+
+  for (const token of tokens) {
+    if (isWhitespaceChar(token)) {
+      raw.push(token);
+      continue;
+    }
+    const shift = fib[pos];
+    const oldIdx = BigInt(INDEX.get(token));
+    const newIdx = (pos + 1) % 2 === 1
+      ? modBig(oldIdx - shift, MOD)
+      : modBig(oldIdx + shift, MOD);
+    raw.push(ALPHABET[Number(newIdx)]);
+    pos += 1;
+  }
+
+  const formatted = [];
+  let word = [];
+  for (const item of raw) {
+    if (isWhitespaceChar(item)) {
+      if (word.length) {
+        formatted.push(word.join(DISPLAY_SEPARATOR));
+        word = [];
+      }
+      formatted.push(item);
+    } else {
+      word.push(item);
+    }
+  }
+  if (word.length) formatted.push(word.join(DISPLAY_SEPARATOR));
+  return formatted.join("");
+}
+
+function splitCipherWord(word) {
+  if (word.includes(DISPLAY_SEPARATOR)) {
+    const pieces = word.split(DISPLAY_SEPARATOR);
+    if (pieces.some((p) => !INDEX.has(p))) {
+      throw new Error("Şifreli metindeki karakterlerden biri 64'lü dizinde yok.");
+    }
+    return pieces;
+  }
+  const pieces = [];
+  let i = 0;
+  while (i < word.length) {
+    const match = SYMBOLS_BY_LEN.find((s) => word.startsWith(s, i));
+    if (!match) throw new Error(`Şifreli metinde tanınmayan bölüm: "${word.slice(i)}"`);
+    pieces.push(match);
+    i += match.length;
+  }
+  return pieces;
+}
+
+function decryptText(cipherText) {
+  const encryptedCount = [...cipherText].filter((c) => !isWhitespaceChar(c)).length;
+  const fib = fibonacciSteps(encryptedCount);
+  const out = [];
+  let pos = 0;
+  let i = 0;
+
+  while (i < cipherText.length) {
+    if (isWhitespaceChar(cipherText[i])) {
+      out.push(cipherText[i]);
+      i += 1;
+      continue;
+    }
+    let j = i;
+    while (j < cipherText.length && !isWhitespaceChar(cipherText[j])) j += 1;
+    const tokens = splitCipherWord(cipherText.slice(i, j));
+    for (const token of tokens) {
+      if (!INDEX.has(token)) throw new Error(`Tanınmayan şifreli karakter: "${token}"`);
+      const shift = fib[pos];
+      const encIdx = BigInt(INDEX.get(token));
+      const origIdx = (pos + 1) % 2 === 1
+        ? modBig(encIdx + shift, MOD)
+        : modBig(encIdx - shift, MOD);
+      out.push(ALPHABET[Number(origIdx)]);
+      pos += 1;
+    }
+    i = j;
+  }
+  return out.join("");
+}
+
+function setStatus(msg, isError = false) {
+  const el = document.getElementById("status");
+  el.textContent = msg;
+  el.className = isError ? "status error" : "status";
+}
+
+function handleEncrypt() {
+  const text = document.getElementById("inputBox").value;
+  if (!text) return setStatus("Önce şifrelenecek bir metin girin.", true);
+  try {
+    const res = encryptText(text);
+    document.getElementById("outputBox").value = res;
+    const count = tokenizePlaintext(text).filter((c) => !isWhitespaceChar(c)).length;
+    document.getElementById("charCount").textContent = `${count} karakter`;
+    setStatus("Şifreleme tamamlandı.");
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+}
+
+function handleDecrypt() {
+  const text = document.getElementById("inputBox").value;
+  if (!text) return setStatus("Önce çözülecek şifreli metni girin.", true);
+  try {
+    const res = decryptText(text);
+    document.getElementById("outputBox").value = res;
+    document.getElementById("charCount").textContent = "";
+    setStatus("Şifre çözme tamamlandı.");
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+}
+
+function handleClear() {
+  document.getElementById("inputBox").value = "";
+  document.getElementById("outputBox").value = "";
+  document.getElementById("charCount").textContent = "";
+  setStatus("Alanlar temizlendi.");
+}
+
+async function copyResult() {
+  const val = document.getElementById("outputBox").value;
+  if (!val) return setStatus("Kopyalanacak sonuç yok.", true);
+  try {
+    await navigator.clipboard.writeText(val);
+    setStatus("Sonuç panoya kopyalandı.");
+  } catch {
+    setStatus("Pano izni verilmedi; metni elle seçip kopyalayabilirsiniz.", true);
+  }
+}
+
+async function pasteInput() {
+  try {
+    const txt = await navigator.clipboard.readText();
+    const box = document.getElementById("inputBox");
+    box.value = txt;
+    setStatus("Panodaki metin yapıştırıldı.");
+  } catch {
+    setStatus("Pano okuma izni verilmedi.", true);
+  }
+}
+
+function moveOutputToInput() {
+  const val = document.getElementById("outputBox").value;
+  if (!val) return setStatus("Aktarılacak sonuç yok.", true);
+  document.getElementById("inputBox").value = val;
+  setStatus("Sonuç girdi alanına aktarıldı.");
+}
+
+(function initSymbols() {
+  const grid = document.getElementById("symbolGrid");
+  ALPHABET.forEach((sym) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sym-btn";
+    btn.textContent = sym;
+    btn.onclick = () => {
+      const box = document.getElementById("inputBox");
+      box.value += sym;
+      box.focus();
+    };
+    grid.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>
