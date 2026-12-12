@@ -12,35 +12,128 @@ jobs:
       - name: Depoyu indir
         uses: actions/checkout@v4
 
-      - name: Node.js ve Java kur
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - name: Java 17 kur
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Capacitor projesini hazırla
-        run: |
-          mkdir -p www
-          cp index.html www/index.html
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Fibonacci 64" "com.fibonacci64.app" --web-dir www
-          npx cap add android
-          npx cap sync android
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
 
-      - name: APK Derle
+      - name: index.html yerlestir
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          mkdir -p app/src/main/assets app/src/main/java/com/fibonacci64/app
+          if [ -f "index.html" ]; then
+            cp index.html app/src/main/assets/index.html
+          elif [ -f "assets/index.html" ]; then
+            cp assets/index.html app/src/main/assets/index.html
+          else
+            echo "index.html dosyasi depoda bulunamadi" && exit 1
+          fi
 
-      - name: APK Dosyasını Paketle
+      - name: Projeyi olustur ve APK derle
+        run: |
+          cat << 'EOF' > settings.gradle
+          rootProject.name = "Fibonacci64"
+          include(":app")
+          EOF
+
+          cat << 'EOF' > build.gradle
+          buildscript {
+            repositories {
+              google()
+              mavenCentral()
+            }
+            dependencies {
+              classpath "com.android.tools.build:gradle:8.2.2"
+            }
+          }
+          allprojects {
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          EOF
+
+          cat << 'EOF' > app/build.gradle
+          plugins {
+            id "com.android.application"
+          }
+          android {
+            namespace "com.fibonacci64.app"
+            compileSdk 34
+            defaultConfig {
+              applicationId "com.fibonacci64.app"
+              minSdk 24
+              targetSdk 34
+              versionCode 1
+              versionName "1.0"
+            }
+            buildTypes {
+              release {
+                minifyEnabled false
+              }
+            }
+          }
+          dependencies {
+            implementation "androidx.appcompat:appcompat:1.6.1"
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application
+              android:label="Fibonacci 64"
+              android:theme="@style/Theme.AppCompat.NoActionBar">
+              <activity
+                android:name=".MainActivity"
+                android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/fibonacci64/app/MainActivity.java
+          package com.fibonacci64.app;
+
+          import android.annotation.SuppressLint;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+
+          public class MainActivity extends AppCompatActivity {
+            @SuppressLint("SetJavaScriptEnabled")
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              WebView webView = new WebView(this);
+              WebSettings settings = webView.getSettings();
+              settings.setJavaScriptEnabled(true);
+              settings.setDomStorageEnabled(true);
+              webView.setWebViewClient(new WebViewClient());
+              webView.loadUrl("file:///android_asset/index.html");
+              setContentView(webView);
+            }
+          }
+          EOF
+
+          gradle assembleDebug --no-daemon
+
+      - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
           name: Fibonacci64-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
